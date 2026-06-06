@@ -1,0 +1,31 @@
+# k8s/scaledobject.yaml
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: carserv-scaler
+  namespace: carserv            # FIX: đúng namespace
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: carserv-deploy       
+
+  minReplicaCount: 1
+  maxReplicaCount: 10
+
+  # FIX: khớp với INTERVAL_SEC=300 trong predictor.py
+  # tránh KEDA scale nhiều lần trước khi có dự đoán mới
+  pollingInterval: 300
+  cooldownPeriod:  300
+
+  triggers:
+    - type: prometheus
+      metadata:
+        # FIX: trỏ thẳng vào Pushgateway (expose /metrics chuẩn Prometheus)
+        # Pushgateway tại http://192.168.180.43:30060
+        serverAddress: "http://192.168.180.43:30060"
+
+        metricName: predicted_n_pods
+        query: |
+          predicted_n_pods{job="predictor",namespace="carserv"}
+        threshold: "1"

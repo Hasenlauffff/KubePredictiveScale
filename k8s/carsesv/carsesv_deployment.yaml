@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: carserv-deploy
+  namespace: carserv
+  labels:
+    app: carserv-deploy
+
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: carserv-deploy
+  template:
+    metadata:
+      labels:
+        app: carserv-deploy
+    spec:
+      containers:
+      - name: carserv
+        image: elroydevops/car-serv:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 80
+          name: tcp
+          protocol: TCP
