@@ -123,25 +123,6 @@ Apply the KEDA ScaledObject:
 Check that the predictor is pushing metrics to Pushgateway. Open the Pushgateway dashboard in your browser (default port 9091) and confirm the predicted CPU metric appears.
 
 
-## Model Details
-
-Architecture: LSTM (Long Short-Term Memory)
-
-Input: 24 time steps of normalized CPU usage (5-minute intervals, covering 2 hours)
-
-Output: 1 predicted value (next 5-minute CPU usage)
-
-Training data: Pod CPU usage time series collected from a Kubernetes cluster
-
-Normalization: MinMaxScaler fitted on training data, saved as scaler.pkl
-
-Framework: PyTorch
-
-Hyperparameters are stored in model/model_config.json.
-
-To retrain the model, open and run training/Train_LSTM.ipynb. Make sure to save the new .pth and .pkl files back to the model/ directory and rebuild the predictor Docker image.
-
-
 ## Configuration
 
 KEDA scaling behavior is defined in k8s/scaleobject.yaml. Key fields to adjust:
